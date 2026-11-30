@@ -47,16 +47,9 @@ jobs:
             if ($entry -match '^120000 [0-9a-f]+ 0\t(.+)$') {
               $relativePath = $Matches[1]
               $packedPath = Join-Path dist $relativePath
-              if ($relativePath -eq 'resources/scripts/actions/000/EnemyAutoAttack_00870.lua') {
-                $canonicalPath = 'resources/scripts/actions/000/EnemyAutoAttack_00872.lua'
-                if ((Get-FileHash -LiteralPath $packedPath).Hash -ne (Get-FileHash -LiteralPath $canonicalPath).Hash) {
-                  throw 'Unexpected content in the Lua file tracked as a symlink'
-                }
-              } else {
-                $linkTarget = (Get-Content -LiteralPath $relativePath -Raw).Trim()
-                $targetPath = Join-Path (Split-Path -Parent $relativePath) $linkTarget
-                Copy-Item -LiteralPath $targetPath -Destination $packedPath -Force
-              }
+              $linkTarget = (Get-Content -LiteralPath $relativePath -Raw).Trim()
+              $targetPath = Join-Path (Split-Path -Parent $relativePath) $linkTarget
+              Copy-Item -LiteralPath $targetPath -Destination $packedPath -Force
             }
           }
           Set-Content -LiteralPath dist/version.txt -Value $env:GITHUB_SHA
